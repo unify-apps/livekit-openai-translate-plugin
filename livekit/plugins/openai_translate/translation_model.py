@@ -42,11 +42,12 @@ from openai.types.realtime import (
 )
 from openai.types.realtime.realtime_audio_config_input import NoiseReduction
 
+# The realtime engine lives in livekit-agents; the plugin module no longer re-exports
+# its private generation types (livekit-agents 1.9).
+from livekit.agents.llm._realtime.openai import _MessageGeneration, _ResponseGeneration
 from livekit.plugins.openai.realtime.realtime_model import (
     RealtimeModel,
     RealtimeSession,
-    _MessageGeneration,
-    _ResponseGeneration,
     OPENAI_BASE_URL,
     SAMPLE_RATE,
     NUM_CHANNELS,
@@ -159,8 +160,8 @@ class TranslationModel(RealtimeModel):
     def translation_output_fallback_delay(self) -> float:
         return self._translation_output_fallback_delay
 
-    def session(self) -> TranslationSession:  # type: ignore[override]
-        sess = TranslationSession(self)
+    def session(self, *, turn_detection_disabled: bool = False) -> TranslationSession:  # type: ignore[override]
+        sess = TranslationSession(self, turn_detection_disabled=turn_detection_disabled)
         self._sessions.add(sess)
         return sess
 
@@ -178,7 +179,7 @@ class TranslationSession(RealtimeSession):
     - Blocks unsupported operations (tools, instructions, chat ctx sync, generate_reply)
     """
 
-    def __init__(self, realtime_model: TranslationModel) -> None:
+    def __init__(self, realtime_model: TranslationModel, *, turn_detection_disabled: bool = False) -> None:
         self._translation_model = realtime_model
 
         self._input_flush_delay = realtime_model.translation_input_flush_delay
@@ -193,7 +194,7 @@ class TranslationSession(RealtimeSession):
         self._translation_output_flush_handle: asyncio.TimerHandle | None = None
         self._translation_user_item_emitted: bool = False
 
-        super().__init__(realtime_model)
+        super().__init__(realtime_model, turn_detection_disabled=turn_detection_disabled)
 
     # ------------------------------------------------------------------
     # Override: WebSocket connection — translation endpoint + safety header

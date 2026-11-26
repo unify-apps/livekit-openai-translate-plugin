@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "livekit-plugins-openai-translate"
-version = "1.0.0"
+version = "1.0.1"
 description = "LiveKit Agents plugin for OpenAI Realtime Translation"
 readme = "README.md"
 license = "Apache-2.0"
@@ -31,14 +31,17 @@ classifiers = [
 ]
 
 dependencies = [
-    "livekit-agents>=1.5.4",
-    "livekit-plugins-openai>=1.5.4",
+    # Upper bound is deliberate: this package subclasses the realtime session and builds its
+    # private generation types. Bump it in the same commit as a port to a new release.
+    "livekit-agents>=1.9.0,<1.10",
+    "livekit-plugins-openai>=1.9.0,<1.10",
     "aiohttp>=3.9",
-    "openai>=1.0",
+    "openai>=3.19,<4",
 ]
 
 [project.urls]
-Repository = "https://github.com/Swayam-Hingu-PE/livekit-openai-translate-plugin"
+Repository = "https://github.com/unify-apps/livekit-openai-translate-plugin"
+Upstream = "https://github.com/Swayam-Hingu-PE/livekit-openai-translate-plugin"
 
 [tool.hatch.build.targets.wheel]
 packages = ["livekit"]
